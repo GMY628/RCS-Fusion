@@ -1,7 +1,5 @@
 <div align="center">
 
-<h1>RCS-Fusion</h1>
-
 <h3>Beyond Spatial-Domain Supervision: A Relation Constrained Space for Multi-Modal Image Fusion</h3>
 
 <p>Zeyu Wang · Mingyu Ge · Haiyu Song · Haoran Duan</p>
