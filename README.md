@@ -41,11 +41,9 @@ python -m pip install "transformers==4.57.6" kornia einops pillow numpy
 
 ### Pretrained weight
 
-| Model | Checkpoint | Training stage |
-| --- | --- | --- |
-| Dual-encoder Restormer | [weights/fusion_model_transformer.pth](weights/fusion_model_transformer.pth) | Initial 20-epoch warm-up followed by 70 epochs with `10 × JointGrad + 6.5 × Fusionloss` |
-
-The bundled checkpoint comes from the warm-up experiments and can be used for inference or as a starting point for later stages. New runs use the paper's default warm-up objective, `L_intensity + 2 × L_Sobel`.
+| Model | Checkpoint|
+| --- | --- 
+| Dual-encoder Restormer | [weights/fusion_model_transformer.pth](weights/fusion_model_transformer.pth) |
 
 ### Run inference
 
@@ -87,8 +85,7 @@ The default schedule is `warmup → adapter_bootstrap → gshr → adapter_init 
 | Stage | Default | What it trains | Duration flag |
 | --- | ---: | --- | --- |
 | `warmup` | 20 epochs | FusionNet with intensity and Sobel losses | `--warmup-epochs` |
-| `adapter_bootstrap` | 1 epoch | LFA with source–source ranking | `--bootstrap-epochs` |
-| `gshr` | 1 epoch | Shared token encoder with a frozen LFA | `--gshr-epochs` |
+| `gshr` | 50 epoch | Shared token encoder with a frozen LFA | `--gshr-epochs` |
 | `adapter_init` | 50 epochs | LFA with both ranking losses | `--adapter-init-epochs` |
 | `adapter` | 30 epochs | LFA with the current FusionNet frozen | `--adapter-epochs` |
 | `fusion` | 20 epochs | FusionNet with relation-constrained supervision | `--fusion-epochs` |
@@ -101,8 +98,8 @@ Common options include `--batch-size 4`, `--image-size 256`, and `--seed 42`. Fr
 Pass `--stages` to run one or more stages in a specific order. Replace placeholders such as `checkpoints_fusion/RUN` with the actual run directory printed by the training script.
 
 ```bash
-# Continue warm-up for 80 epochs
-python train.py --device cuda --warmup-from weights/fusion_model_transformer.pth --warmup-epochs 80
+# warm-up for 20 epochs
+python train.py --device cuda --warmup-from weights/fusion_model_transformer.pth --warmup-epochs 20
 
 # Start the relation-training stages from the bundled FusionNet
 python train.py --device cuda --stages adapter_bootstrap gshr adapter_init alternating --from-checkpoint weights/fusion_model_transformer.pth
